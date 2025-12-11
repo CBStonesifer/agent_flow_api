@@ -1,0 +1,419 @@
+@prefix : <http://agentflow.io/ontology/restaurant#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://agentflow.io/ontology/restaurant> rdf:type owl:Ontology ;
+    rdfs:label "Restaurant CRM Ontology" ;
+    rdfs:comment "Ontology for restaurant automation workflow and CRM system" .
+
+# =============================================================================
+# CLASSES
+# =============================================================================
+
+:Client rdf:type owl:Class ;
+    rdfs:label "Client" ;
+    rdfs:comment "A customer who interacts with restaurants" .
+
+:Restaurant rdf:type owl:Class ;
+    rdfs:label "Restaurant" ;
+    rdfs:comment "A restaurant establishment" .
+
+:Reservation rdf:type owl:Class ;
+    rdfs:label "Reservation" ;
+    rdfs:comment "A booking made by a client at a restaurant" .
+
+:MenuItem rdf:type owl:Class ;
+    rdfs:label "Menu Item" ;
+    rdfs:comment "An item available on a restaurant's menu" .
+
+:Order rdf:type owl:Class ;
+    rdfs:label "Order" ;
+    rdfs:comment "An order placed during a reservation" .
+
+:OrderItem rdf:type owl:Class ;
+    rdfs:label "Order Item" ;
+    rdfs:comment "A line item within an order referencing a menu item" .
+
+:Note rdf:type owl:Class ;
+    rdfs:label "Note" ;
+    rdfs:comment "A note or annotation about a client" .
+
+# =============================================================================
+# ENUMERATIONS
+# =============================================================================
+
+:ReservationStatus rdf:type owl:Class ;
+    rdfs:label "Reservation Status" ;
+    owl:oneOf (:ReservationPending :ReservationConfirmed :ReservationSeated
+               :ReservationCompleted :ReservationCancelled :ReservationNoShow) .
+
+:ReservationPending rdf:type :ReservationStatus ;
+    rdfs:label "Pending" .
+
+:ReservationConfirmed rdf:type :ReservationStatus ;
+    rdfs:label "Confirmed" .
+
+:ReservationSeated rdf:type :ReservationStatus ;
+    rdfs:label "Seated" .
+
+:ReservationCompleted rdf:type :ReservationStatus ;
+    rdfs:label "Completed" .
+
+:ReservationCancelled rdf:type :ReservationStatus ;
+    rdfs:label "Cancelled" .
+
+:ReservationNoShow rdf:type :ReservationStatus ;
+    rdfs:label "No Show" .
+
+:OrderStatus rdf:type owl:Class ;
+    rdfs:label "Order Status" ;
+    owl:oneOf (:OrderOpen :OrderSubmitted :OrderCompleted :OrderCancelled) .
+
+:OrderOpen rdf:type :OrderStatus ;
+    rdfs:label "Open" .
+
+:OrderSubmitted rdf:type :OrderStatus ;
+    rdfs:label "Submitted" .
+
+:OrderCompleted rdf:type :OrderStatus ;
+    rdfs:label "Completed" .
+
+:OrderCancelled rdf:type :OrderStatus ;
+    rdfs:label "Cancelled" .
+
+:NoteType rdf:type owl:Class ;
+    rdfs:label "Note Type" ;
+    owl:oneOf (:NoteGeneral :NotePreference :NoteAllergy :NoteBehavior :NoteVIP) .
+
+:NoteGeneral rdf:type :NoteType ;
+    rdfs:label "General" .
+
+:NotePreference rdf:type :NoteType ;
+    rdfs:label "Preference" .
+
+:NoteAllergy rdf:type :NoteType ;
+    rdfs:label "Allergy" .
+
+:NoteBehavior rdf:type :NoteType ;
+    rdfs:label "Behavior" .
+
+:NoteVIP rdf:type :NoteType ;
+    rdfs:label "VIP" .
+
+# =============================================================================
+# OBJECT PROPERTIES (Relationships)
+# =============================================================================
+
+:hasReservation rdf:type owl:ObjectProperty ;
+    rdfs:label "has reservation" ;
+    rdfs:domain :Client ;
+    rdfs:range :Reservation ;
+    owl:inverseOf :madeBy .
+
+:madeBy rdf:type owl:ObjectProperty ;
+    rdfs:label "made by" ;
+    rdfs:domain :Reservation ;
+    rdfs:range :Client .
+
+:atRestaurant rdf:type owl:ObjectProperty ;
+    rdfs:label "at restaurant" ;
+    rdfs:domain :Reservation ;
+    rdfs:range :Restaurant .
+
+:hasReservationBooking rdf:type owl:ObjectProperty ;
+    rdfs:label "has reservation booking" ;
+    rdfs:domain :Restaurant ;
+    rdfs:range :Reservation ;
+    owl:inverseOf :atRestaurant .
+
+:hasMenuItem rdf:type owl:ObjectProperty ;
+    rdfs:label "has menu item" ;
+    rdfs:domain :Restaurant ;
+    rdfs:range :MenuItem ;
+    owl:inverseOf :offeredBy .
+
+:offeredBy rdf:type owl:ObjectProperty ;
+    rdfs:label "offered by" ;
+    rdfs:domain :MenuItem ;
+    rdfs:range :Restaurant .
+
+:hasOrder rdf:type owl:ObjectProperty ;
+    rdfs:label "has order" ;
+    rdfs:domain :Reservation ;
+    rdfs:range :Order ;
+    owl:inverseOf :forReservation .
+
+:forReservation rdf:type owl:ObjectProperty ;
+    rdfs:label "for reservation" ;
+    rdfs:domain :Order ;
+    rdfs:range :Reservation .
+
+:hasOrderItem rdf:type owl:ObjectProperty ;
+    rdfs:label "has order item" ;
+    rdfs:domain :Order ;
+    rdfs:range :OrderItem ;
+    owl:inverseOf :belongsToOrder .
+
+:belongsToOrder rdf:type owl:ObjectProperty ;
+    rdfs:label "belongs to order" ;
+    rdfs:domain :OrderItem ;
+    rdfs:range :Order .
+
+:refersToMenuItem rdf:type owl:ObjectProperty ;
+    rdfs:label "refers to menu item" ;
+    rdfs:domain :OrderItem ;
+    rdfs:range :MenuItem .
+
+:hasNote rdf:type owl:ObjectProperty ;
+    rdfs:label "has note" ;
+    rdfs:domain :Client ;
+    rdfs:range :Note ;
+    owl:inverseOf :aboutClient .
+
+:aboutClient rdf:type owl:ObjectProperty ;
+    rdfs:label "about client" ;
+    rdfs:domain :Note ;
+    rdfs:range :Client .
+
+:noteAtRestaurant rdf:type owl:ObjectProperty ;
+    rdfs:label "note at restaurant" ;
+    rdfs:domain :Note ;
+    rdfs:range :Restaurant .
+
+:hasClientNote rdf:type owl:ObjectProperty ;
+    rdfs:label "has client note" ;
+    rdfs:domain :Restaurant ;
+    rdfs:range :Note ;
+    owl:inverseOf :noteAtRestaurant .
+
+:hasReservationStatus rdf:type owl:ObjectProperty ;
+    rdfs:label "has reservation status" ;
+    rdfs:domain :Reservation ;
+    rdfs:range :ReservationStatus .
+
+:hasOrderStatus rdf:type owl:ObjectProperty ;
+    rdfs:label "has order status" ;
+    rdfs:domain :Order ;
+    rdfs:range :OrderStatus .
+
+:hasNoteType rdf:type owl:ObjectProperty ;
+    rdfs:label "has note type" ;
+    rdfs:domain :Note ;
+    rdfs:range :NoteType .
+
+# =============================================================================
+# DATATYPE PROPERTIES
+# =============================================================================
+
+:id rdf:type owl:DatatypeProperty ;
+    rdfs:label "id" ;
+    rdfs:domain owl:Thing ;
+    rdfs:range xsd:string .
+
+:createdAt rdf:type owl:DatatypeProperty ;
+    rdfs:label "created at" ;
+    rdfs:domain owl:Thing ;
+    rdfs:range xsd:dateTime .
+
+:updatedAt rdf:type owl:DatatypeProperty ;
+    rdfs:label "updated at" ;
+    rdfs:domain owl:Thing ;
+    rdfs:range xsd:dateTime .
+
+:firstName rdf:type owl:DatatypeProperty ;
+    rdfs:label "first name" ;
+    rdfs:domain :Client ;
+    rdfs:range xsd:string .
+
+:lastName rdf:type owl:DatatypeProperty ;
+    rdfs:label "last name" ;
+    rdfs:domain :Client ;
+    rdfs:range xsd:string .
+
+:email rdf:type owl:DatatypeProperty ;
+    rdfs:label "email" ;
+    rdfs:domain [ rdf:type owl:Class ; owl:unionOf (:Client :Restaurant) ] ;
+    rdfs:range xsd:string .
+
+:phone rdf:type owl:DatatypeProperty ;
+    rdfs:label "phone" ;
+    rdfs:domain [ rdf:type owl:Class ; owl:unionOf (:Client :Restaurant) ] ;
+    rdfs:range xsd:string .
+
+:name rdf:type owl:DatatypeProperty ;
+    rdfs:label "name" ;
+    rdfs:domain [ rdf:type owl:Class ; owl:unionOf (:Restaurant :MenuItem) ] ;
+    rdfs:range xsd:string .
+
+:address rdf:type owl:DatatypeProperty ;
+    rdfs:label "address" ;
+    rdfs:domain :Restaurant ;
+    rdfs:range xsd:string .
+
+:city rdf:type owl:DatatypeProperty ;
+    rdfs:label "city" ;
+    rdfs:domain :Restaurant ;
+    rdfs:range xsd:string .
+
+:state rdf:type owl:DatatypeProperty ;
+    rdfs:label "state" ;
+    rdfs:domain :Restaurant ;
+    rdfs:range xsd:string .
+
+:zipCode rdf:type owl:DatatypeProperty ;
+    rdfs:label "zip code" ;
+    rdfs:domain :Restaurant ;
+    rdfs:range xsd:string .
+
+:reservationTime rdf:type owl:DatatypeProperty ;
+    rdfs:label "reservation time" ;
+    rdfs:domain :Reservation ;
+    rdfs:range xsd:dateTime .
+
+:partySize rdf:type owl:DatatypeProperty ;
+    rdfs:label "party size" ;
+    rdfs:domain :Reservation ;
+    rdfs:range xsd:integer .
+
+:specialRequests rdf:type owl:DatatypeProperty ;
+    rdfs:label "special requests" ;
+    rdfs:domain :Reservation ;
+    rdfs:range xsd:string .
+
+:description rdf:type owl:DatatypeProperty ;
+    rdfs:label "description" ;
+    rdfs:domain :MenuItem ;
+    rdfs:range xsd:string .
+
+:price rdf:type owl:DatatypeProperty ;
+    rdfs:label "price" ;
+    rdfs:domain :MenuItem ;
+    rdfs:range xsd:decimal .
+
+:category rdf:type owl:DatatypeProperty ;
+    rdfs:label "category" ;
+    rdfs:domain :MenuItem ;
+    rdfs:range xsd:string .
+
+:isAvailable rdf:type owl:DatatypeProperty ;
+    rdfs:label "is available" ;
+    rdfs:domain :MenuItem ;
+    rdfs:range xsd:boolean .
+
+:total rdf:type owl:DatatypeProperty ;
+    rdfs:label "total" ;
+    rdfs:domain :Order ;
+    rdfs:range xsd:decimal .
+
+:quantity rdf:type owl:DatatypeProperty ;
+    rdfs:label "quantity" ;
+    rdfs:domain :OrderItem ;
+    rdfs:range xsd:integer .
+
+:priceAtTime rdf:type owl:DatatypeProperty ;
+    rdfs:label "price at time" ;
+    rdfs:domain :OrderItem ;
+    rdfs:range xsd:decimal .
+
+:notes rdf:type owl:DatatypeProperty ;
+    rdfs:label "notes" ;
+    rdfs:domain :OrderItem ;
+    rdfs:range xsd:string .
+
+:content rdf:type owl:DatatypeProperty ;
+    rdfs:label "content" ;
+    rdfs:domain :Note ;
+    rdfs:range xsd:string .
+
+:createdBy rdf:type owl:DatatypeProperty ;
+    rdfs:label "created by" ;
+    rdfs:domain :Note ;
+    rdfs:range xsd:string .
+
+# =============================================================================
+# CONSTRAINTS
+# =============================================================================
+
+:Client rdf:type owl:Class ;
+    rdfs:subClassOf [
+        rdf:type owl:Restriction ;
+        owl:onProperty :firstName ;
+        owl:cardinality 1
+    ] , [
+        rdf:type owl:Restriction ;
+        owl:onProperty :lastName ;
+        owl:cardinality 1
+    ] , [
+        rdf:type owl:Restriction ;
+        owl:onProperty :email ;
+        owl:cardinality 1
+    ] .
+
+:Reservation rdf:type owl:Class ;
+    rdfs:subClassOf [
+        rdf:type owl:Restriction ;
+        owl:onProperty :madeBy ;
+        owl:cardinality 1
+    ] , [
+        rdf:type owl:Restriction ;
+        owl:onProperty :atRestaurant ;
+        owl:cardinality 1
+    ] , [
+        rdf:type owl:Restriction ;
+        owl:onProperty :reservationTime ;
+        owl:cardinality 1
+    ] , [
+        rdf:type owl:Restriction ;
+        owl:onProperty :hasReservationStatus ;
+        owl:cardinality 1
+    ] .
+
+:Order rdf:type owl:Class ;
+    rdfs:subClassOf [
+        rdf:type owl:Restriction ;
+        owl:onProperty :forReservation ;
+        owl:cardinality 1
+    ] , [
+        rdf:type owl:Restriction ;
+        owl:onProperty :hasOrderStatus ;
+        owl:cardinality 1
+    ] .
+
+:OrderItem rdf:type owl:Class ;
+    rdfs:subClassOf [
+        rdf:type owl:Restriction ;
+        owl:onProperty :belongsToOrder ;
+        owl:cardinality 1
+    ] , [
+        rdf:type owl:Restriction ;
+        owl:onProperty :refersToMenuItem ;
+        owl:cardinality 1
+    ] .
+
+:Note rdf:type owl:Class ;
+    rdfs:subClassOf [
+        rdf:type owl:Restriction ;
+        owl:onProperty :aboutClient ;
+        owl:cardinality 1
+    ] , [
+        rdf:type owl:Restriction ;
+        owl:onProperty :hasNoteType ;
+        owl:cardinality 1
+    ] .
+
+:MenuItem rdf:type owl:Class ;
+    rdfs:subClassOf [
+        rdf:type owl:Restriction ;
+        owl:onProperty :offeredBy ;
+        owl:cardinality 1
+    ] , [
+        rdf:type owl:Restriction ;
+        owl:onProperty :name ;
+        owl:cardinality 1
+    ] , [
+        rdf:type owl:Restriction ;
+        owl:onProperty :price ;
+        owl:cardinality 1
+    ] .
